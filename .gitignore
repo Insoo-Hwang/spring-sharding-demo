@@ -1,0 +1,13 @@
+.gradle/
+build/
+out/
+*.class
+
+.idea/
+*.iml
+*.iws
+*.ipr
+
+.vscode/
+
+HELP.md

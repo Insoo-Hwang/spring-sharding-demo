@@ -1,0 +1,14 @@
+# 방식 2 전용 설정.
+# DataSource는 ShardingSphere 드라이버 하나만 쓴다. 실제 샤드 정의/규칙은 sharding.yaml 참조.
+spring:
+  datasource:
+    driver-class-name: org.apache.shardingsphere.driver.ShardingSphereDriver
+    url: jdbc:shardingsphere:classpath:sharding.yaml
+  # 테이블 생성은 schema.sql 을 ShardingSphere 통해 실행 → 두 샤드에 broadcast 된다.
+  sql:
+    init:
+      mode: always
+      schema-locations: classpath:schema.sql
+  jpa:
+    hibernate:
+      ddl-auto: none

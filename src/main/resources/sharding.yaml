@@ -1,0 +1,38 @@
+# ShardingSphere-JDBC 5.5 규칙 정의 파일.
+# 애플리케이션 코드는 그대로 두고, "샤딩을 어떻게 할지"를 여기서 선언적으로 기술한다.
+
+# 1) 실제 물리 샤드 2개 (H2 인메모리)
+dataSources:
+  ds0:
+    dataSourceClassName: com.zaxxer.hikari.HikariDataSource
+    driverClassName: org.h2.Driver
+    jdbcUrl: jdbc:h2:mem:ss_ds0;DB_CLOSE_DELAY=-1
+    username: sa
+    password:
+  ds1:
+    dataSourceClassName: com.zaxxer.hikari.HikariDataSource
+    driverClassName: org.h2.Driver
+    jdbcUrl: jdbc:h2:mem:ss_ds1;DB_CLOSE_DELAY=-1
+    username: sa
+    password:
+
+# 2) 샤딩 규칙
+rules:
+  - !SHARDING
+    tables:
+      orders:
+        # orders 논리 테이블은 ds0.orders, ds1.orders 두 물리 테이블에 매핑된다.
+        actualDataNodes: ds${0..1}.orders
+        databaseStrategy:
+          standard:
+            shardingColumn: user_id        # 샤드 키
+            shardingAlgorithmName: order_db_inline
+    shardingAlgorithms:
+      order_db_inline:
+        type: INLINE                       # Groovy 식. user_id % 2 → 방식 1의 ShardResolver와 동일 로직
+        props:
+          algorithm-expression: ds${user_id % 2}
+
+# 3) 실행되는 실제 SQL과 라우팅 대상(ds0/ds1)을 콘솔에 출력 → 동작 관찰용
+props:
+  sql-show: true
